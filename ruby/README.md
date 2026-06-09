@@ -2,33 +2,54 @@
 
 A thread-safe bank account library supporting deposits, withdrawals, and account closure. All operations are safe to call from multiple threads in parallel.
 
+## Requirements
+
+- Ruby 3.2 or newer
+- Bundler
+
 ## Setup
+
+From the repository root:
+
+```bash
+git clone https://github.com/dilipcode01/bank-account-engine.git
+cd bank-account-engine/ruby
+bundle install
+```
+
+If you already have the repo cloned, install dependencies with:
 
 ```bash
 cd ruby
 bundle install
 ```
 
-## Quick start
+## Try it in IRB
 
-```ruby
-require 'bank_account_engine'
-
-account = BankAccountEngine::Account.new(initial_balance: 100)
-```
-
-Load the library from the `ruby` directory:
-
-```bash
-ruby -Ilib your_script.rb
-```
-
-Or from IRB:
+Start an interactive Ruby session with the library loaded:
 
 ```bash
 cd ruby
-ruby -Ilib -r bank_account_engine
+bundle exec irb -Ilib -r bank_account_engine
 ```
+
+- `-Ilib` adds the `lib/` directory to Ruby's load path so `require 'bank_account_engine'` works.
+- `-r bank_account_engine` loads the library before IRB starts.
+
+At the `irb` prompt, try:
+
+```ruby
+account = BankAccountEngine::Account.new(initial_balance: 100)
+account.deposit(50)
+account.balance          # => 0.15e3 (150)
+account.withdraw(30)
+account.balance          # => 0.12e3 (120)
+account.withdraw(120)
+account.close
+account.closed?          # => true
+```
+
+Exit IRB with `exit` or Ctrl+D.
 
 ## Operations
 
@@ -146,28 +167,10 @@ rescue BankAccountEngine::InsufficientFundsError => e
 end
 ```
 
-## Full example
-
-```ruby
-require 'bank_account_engine'
-
-account = BankAccountEngine::Account.new(initial_balance: 100)
-
-account.deposit(50)
-puts account.balance # 150
-
-account.withdraw(30)
-puts account.balance # 120
-
-account.withdraw(120)
-account.close
-
-puts account.closed? # true
-```
-
 ## Running tests and linting
 
 ```bash
+cd ruby
 bundle exec rake
 ```
 
