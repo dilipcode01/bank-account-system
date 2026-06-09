@@ -59,8 +59,8 @@ module BankAccountEngine
 
     private
 
-    def synchronize(&block)
-      @mutex.synchronize(&block)
+    def synchronize(&)
+      @mutex.synchronize(&)
     end
 
     def assert_open!

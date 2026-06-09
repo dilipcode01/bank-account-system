@@ -165,8 +165,21 @@ account.close
 puts account.closed? # true
 ```
 
-## Running tests
+## Running tests and linting
 
 ```bash
 bundle exec rake
+```
+
+This runs RuboCop and the test suite. To run them individually:
+
+```bash
+bundle exec rubocop
+bundle exec rake test
+```
+
+Auto-correct safe style offenses:
+
+```bash
+bundle exec rubocop -A
 ```
