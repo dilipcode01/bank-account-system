@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module BankAccountEngine
+  # Base error for all account failures. Rescue this to handle any domain error.
   class Error < StandardError; end
 
   class AccountClosedError < Error

@@ -133,6 +133,8 @@ Rules:
 
 Accounts use a `Mutex` so parallel access is safe. Multiple threads may deposit and withdraw at the same time without corrupting the balance.
 
+Account lifecycle is tracked with an explicit state (`:open` → `:closed`) rather than inferring open/closed from other fields.
+
 ```ruby
 account = BankAccountEngine::Account.new(initial_balance: 0)
 
@@ -145,6 +147,15 @@ end
 threads.each(&:join)
 account.balance # => 1000
 ```
+
+The test suite includes a concurrency test. To run a heavier load check with timing:
+
+```bash
+cd ruby
+ruby -Ilib benchmark/concurrency_benchmark.rb
+```
+
+This runs 50 threads × 1,000 deposit/withdraw pairs and verifies the balance stays correct.
 
 ## Errors
 
