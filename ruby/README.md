@@ -183,3 +183,9 @@ Auto-correct safe style offenses:
 ```bash
 bundle exec rubocop -A
 ```
+
+## Continuous integration
+
+GitHub Actions runs on every push and pull request to `master` or `main`. The workflow installs dependencies and runs `bundle exec rake` (RuboCop + tests).
+
+Workflow file: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
