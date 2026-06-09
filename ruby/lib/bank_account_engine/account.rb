@@ -4,51 +4,64 @@ require 'bigdecimal'
 
 module BankAccountEngine
   class Account
-    attr_reader :balance
-
     def initialize(initial_balance: 0)
       raise InvalidInitialBalanceError if initial_balance.negative?
 
+      @mutex = Mutex.new
       @balance = to_amount(initial_balance)
       @closed = false
     end
 
+    def balance
+      synchronize { @balance }
+    end
+
     def open?
-      !@closed
+      synchronize { !@closed }
     end
 
     def closed?
-      @closed
+      synchronize { @closed }
     end
 
     def deposit(amount)
-      assert_open!
-      validate_amount!(amount)
+      synchronize do
+        assert_open!
+        validate_amount!(amount)
 
-      @balance += to_amount(amount)
-      @balance
+        @balance += to_amount(amount)
+        @balance
+      end
     end
 
     def withdraw(amount)
-      assert_open!
-      validate_amount!(amount)
+      synchronize do
+        assert_open!
+        validate_amount!(amount)
 
-      amount = to_amount(amount)
-      raise InsufficientFundsError if @balance < amount
+        amount = to_amount(amount)
+        raise InsufficientFundsError if @balance < amount
 
-      @balance -= amount
-      @balance
+        @balance -= amount
+        @balance
+      end
     end
 
     def close
-      raise AccountAlreadyClosedError if @closed
-      raise AccountNotEmptyError unless @balance.zero?
+      synchronize do
+        raise AccountAlreadyClosedError if @closed
+        raise AccountNotEmptyError unless @balance.zero?
 
-      @closed = true
-      self
+        @closed = true
+        self
+      end
     end
 
     private
+
+    def synchronize(&block)
+      @mutex.synchronize(&block)
+    end
 
     def assert_open!
       raise AccountClosedError if @closed
