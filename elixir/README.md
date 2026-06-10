@@ -186,3 +186,9 @@ This runs Credo (strict) and the test suite. To run them individually:
 mix credo --strict
 mix test
 ```
+
+## Continuous integration
+
+GitHub Actions runs on every push and pull request to `master` or `main`. The **elixir** job installs dependencies and runs `mix check` (Credo + tests).
+
+Workflow file: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
