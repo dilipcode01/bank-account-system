@@ -150,6 +150,15 @@ Enum.each(tasks, &Task.await/1)
 Account.balance(pid)  # => 1000
 ```
 
+The test suite includes a concurrency test. To run a heavier load check with timing:
+
+```bash
+cd elixir
+mix run benchmark/concurrency_benchmark.exs
+```
+
+This runs 50 processes × 1,000 deposit/withdraw pairs and verifies the balance stays correct.
+
 ## Errors
 
 | Exception | When it is raised |

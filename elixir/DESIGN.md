@@ -86,7 +86,7 @@ These are intentional boundaries for a focused library, not oversights:
 - **Concurrency test** — `Task.async_stream/3` runs 50 processes doing deposit/withdraw pairs; final balance must match
 - **Bank tests** — supervised open/lookup and invalid initial balance via supervisor error tuple
 
-The concurrency test proves correctness; it does not measure throughput (see `benchmark/` in the Ruby implementation for a timed example if needed).
+The concurrency test proves correctness. A timed load script lives at `benchmark/concurrency_benchmark.exs` (run with `mix run benchmark/concurrency_benchmark.exs`).
 
 ## Summary
 
