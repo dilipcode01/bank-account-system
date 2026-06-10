@@ -52,15 +52,27 @@ defmodule BankAccountEngine.Account do
 
   @doc "Deposits a positive amount. Returns the new balance."
   @spec deposit(GenServer.server(), number()) :: non_neg_integer()
-  def deposit(server, amount), do: GenServer.call(server, {:deposit, amount})
+  def deposit(server, amount) do
+    server
+    |> GenServer.call({:deposit, amount})
+    |> unwrap!()
+  end
 
   @doc "Withdraws a positive amount. Returns the new balance."
   @spec withdraw(GenServer.server(), number()) :: non_neg_integer()
-  def withdraw(server, amount), do: GenServer.call(server, {:withdraw, amount})
+  def withdraw(server, amount) do
+    server
+    |> GenServer.call({:withdraw, amount})
+    |> unwrap!()
+  end
 
   @doc "Closes the account when the balance is zero."
   @spec close(GenServer.server()) :: :ok
-  def close(server), do: GenServer.call(server, :close)
+  def close(server) do
+    server
+    |> GenServer.call(:close)
+    |> unwrap!()
+  end
 
   # -- Server -------------------------------------------------------------------
 
@@ -87,48 +99,62 @@ defmodule BankAccountEngine.Account do
   end
 
   def handle_call({:deposit, amount}, _from, state) do
-    new_state = deposit_state(state, amount)
-    {:reply, new_state.balance, new_state}
+    reply(state, deposit_state(state, amount))
   end
 
   def handle_call({:withdraw, amount}, _from, state) do
-    new_state = withdraw_state(state, amount)
-    {:reply, new_state.balance, new_state}
+    reply(state, withdraw_state(state, amount))
   end
 
   def handle_call(:close, _from, state) do
-    new_state = close_state(state)
-    {:reply, :ok, new_state}
+    reply(state, close_state(state))
   end
 
   # -- Private ------------------------------------------------------------------
 
-  defp assert_open!(%{state: @state_closed}), do: raise(AccountClosedError)
-  defp assert_open!(_), do: :ok
+  defp reply(_state, {:ok, new_state, value}), do: {:reply, {:ok, value}, new_state}
 
-  defp validate_amount!(amount) when is_number(amount) and amount > 0, do: :ok
-  defp validate_amount!(_), do: raise(InvalidAmountError)
+  defp reply(state, {:error, exception}), do: {:reply, {:error, exception}, state}
+
+  defp unwrap!({:ok, value}), do: value
+  defp unwrap!({:error, exception}), do: raise(exception)
 
   defp deposit_state(%{state: account_state, balance: balance} = state, amount) do
-    assert_open!(%{state: account_state})
-    validate_amount!(amount)
-    %{state | balance: balance + amount}
+    with :ok <- assert_open(account_state),
+         :ok <- validate_amount(amount) do
+      new_state = %{state | balance: balance + amount}
+      {:ok, new_state, new_state.balance}
+    end
   end
 
   defp withdraw_state(%{state: account_state, balance: balance} = state, amount) do
-    assert_open!(%{state: account_state})
-    validate_amount!(amount)
-
-    if balance < amount do
-      raise InsufficientFundsError
+    with :ok <- assert_open(account_state),
+         :ok <- validate_amount(amount),
+         :ok <- assert_sufficient_funds(balance, amount) do
+      new_state = %{state | balance: balance - amount}
+      {:ok, new_state, new_state.balance}
     end
-
-    %{state | balance: balance - amount}
   end
 
-  defp close_state(%{state: @state_closed}), do: raise(AccountAlreadyClosedError)
+  defp close_state(%{state: @state_closed}) do
+    {:error, AccountAlreadyClosedError.exception([])}
+  end
 
-  defp close_state(%{balance: balance}) when balance != 0, do: raise(AccountNotEmptyError)
+  defp close_state(%{balance: balance}) when balance != 0 do
+    {:error, AccountNotEmptyError.exception([])}
+  end
 
-  defp close_state(state), do: %{state | state: @state_closed}
+  defp close_state(state) do
+    new_state = %{state | state: @state_closed}
+    {:ok, new_state, :ok}
+  end
+
+  defp assert_open(@state_closed), do: {:error, AccountClosedError.exception([])}
+  defp assert_open(@state_open), do: :ok
+
+  defp validate_amount(amount) when is_number(amount) and amount > 0, do: :ok
+  defp validate_amount(_), do: {:error, InvalidAmountError.exception([])}
+
+  defp assert_sufficient_funds(balance, amount) when balance >= amount, do: :ok
+  defp assert_sufficient_funds(_, _), do: {:error, InsufficientFundsError.exception([])}
 end
