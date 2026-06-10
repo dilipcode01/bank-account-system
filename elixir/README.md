@@ -170,6 +170,10 @@ rescue
 end
 ```
 
+## Design
+
+See [DESIGN.md](DESIGN.md) for architecture decisions, GenServer vs Ruby `Mutex` comparison, and known limitations.
+
 ## Running tests and linting
 
 ```bash
