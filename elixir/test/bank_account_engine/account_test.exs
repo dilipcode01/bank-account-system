@@ -89,7 +89,8 @@ defmodule BankAccountEngine.AccountTest do
   end
 
   test "concurrent deposits and withdrawals maintain correct balance" do
-    {:ok, account} = start_supervised({Account, [initial_balance: 1_000]}, id: :concurrent_account)
+    {:ok, account} =
+      start_supervised({Account, [initial_balance: 1_000]}, id: :concurrent_account)
 
     1..50
     |> Task.async_stream(

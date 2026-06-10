@@ -7,6 +7,8 @@ defmodule BankAccountEngine.MixProject do
       version: "0.1.0",
       elixir: "~> 1.12",
       start_permanent: Mix.env() == :prod,
+      aliases: aliases(),
+      preferred_cli_env: [check: :test, credo: :test, test: :test],
       deps: deps()
     ]
   end
@@ -19,6 +21,14 @@ defmodule BankAccountEngine.MixProject do
   end
 
   defp deps do
-    []
+    [
+      {:credo, "~> 1.6.0", only: [:dev, :test], runtime: false}
+    ]
+  end
+
+  defp aliases do
+    [
+      check: ["credo --strict", "test"]
+    ]
   end
 end
